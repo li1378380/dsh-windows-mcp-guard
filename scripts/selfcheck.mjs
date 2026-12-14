@@ -6,7 +6,7 @@ const required = [
   "lib/index.mjs",
   "lib/core.mjs",
   "README.md",
-  "README.en.md",
+  "README.zh-CN.md",
   "LICENSE",
   "CHANGELOG.md",
 ];
@@ -46,24 +46,25 @@ check("Config exported", /export const Config\s*=\s*Schema/.test(index));
 check("tool windows_mcp_guard registered", index.includes('"windows_mcp_guard"'));
 check("patrol via ctx.effect", /ctx\.effect\(/.test(index));
 
-const readme = readFileSync("README.md", "utf8");
-check("README(zh) has 安装", readme.includes("## 安装"));
-check("README(zh) has 功能", readme.includes("## 功能"));
-check("README(zh) has 配置", readme.includes("## 配置"));
-check("README(zh) has 示例", readme.includes("## 示例"));
-check("README(zh) has 相关插件", readme.includes("## 相关插件"));
-check("README(zh) has AI 生成声明", readme.includes("AI 生成声明"));
-check("README(zh) length > 2000", readme.length > 2000);
-check("README(zh) links English file", readme.includes("README.en.md"));
-check("README(zh) has standard install command", /dsh plugin( --profile \S+)? add dsh-windows-mcp-guard/.test(readme));
+const readmeEn = readFileSync("README.md", "utf8");
+check("README(EN) has Install", readmeEn.includes("## Install"));
+check("README(EN) has Tools", readmeEn.includes("## Tools"));
+check("README(EN) has Examples", readmeEn.includes("## Examples"));
+check("README(EN) has Troubleshooting", readmeEn.includes("## Troubleshooting"));
+check("README(EN) has AI-generated disclosure", readmeEn.includes("AI-generated disclosure"));
+check("README(EN) links Chinese file", readmeEn.includes("README.zh-CN.md"));
+check("README(EN) states version", readmeEn.includes(pkg.version));
 
-const readmeEn = readFileSync("README.en.md", "utf8");
-check("README(en) has Install", readmeEn.includes("## Install"));
-check("README(en) has Features", readmeEn.includes("## Features"));
-check("README(en) has Configuration", readmeEn.includes("## Configuration"));
-check("README(en) has Examples", readmeEn.includes("## Examples"));
-check("README(en) has Related plugins", readmeEn.includes("## Related plugins"));
-check("README(en) links Chinese file", readmeEn.includes("README.md"));
+const readmeZh = readFileSync("README.zh-CN.md", "utf8");
+check("README(zh) has 安装", readmeZh.includes("## 安装"));
+check("README(zh) has 工具", readmeZh.includes("## 工具"));
+check("README(zh) has 示例", readmeZh.includes("## 示例"));
+check("README(zh) has 遇到问题怎么办", readmeZh.includes("## 遇到问题怎么办"));
+check("README(zh) has AI 生成声明", readmeZh.includes("AI 生成声明"));
+check("README(zh) length > 2000", readmeZh.length > 2000);
+check("README(zh) links English file", readmeZh.includes("README.md"));
+check("README(zh) states version", readmeZh.includes(pkg.version));
+check("README(zh) has standard install command", /dsh plugin( --profile \S+)? add dsh-windows-mcp-guard/.test(readmeZh));
 
 if (failures > 0) {
   console.error(`\n${failures} check(s) failed`);
