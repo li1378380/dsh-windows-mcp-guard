@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 - 2026-12-15
+
+- 修复 Windows 上自动拉起时弹出黑色 cmd 窗口的问题：原实现同时传 detached: true 与 windowsHide: true，DETACHED_PROCESS 让内层 cmd 新建了一个可见控制台；Windows 下不再传 detached，由 windowsHide（CREATE_NO_WINDOW）提供隐藏控制台并被后续子进程继承。
+- 注：该修复需重启 DSH 重新加载插件后生效。
 ## 0.1.0 - 2026-12-14
 
 - 初始版本。

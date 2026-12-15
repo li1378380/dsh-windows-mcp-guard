@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Version 0.1.0**
+**Version 0.1.1**
 
 A **Windows-MCP watchdog** for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): it probes the Windows-MCP HTTP endpoint on a timer, restarts the service from your configured (or auto-detected) start command when it is down, and writes every step to a log file.
 

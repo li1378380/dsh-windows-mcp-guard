@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**版本 0.1.0**
+**版本 0.1.1**
 
 给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 用的 **Windows-MCP 守护**：定时探测 Windows-MCP 服务的 HTTP 端口，掉了就按配置或自动探测到的启动命令把它拉起来，并把每一步写进日志。
 

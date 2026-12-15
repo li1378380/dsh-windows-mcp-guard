@@ -1,6 +1,6 @@
 {
   "name": "dsh-windows-mcp-guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Windows-MCP 守护：定时探测 Windows-MCP 服务的 HTTP 端口，掉了就按配置或自动探测到的启动命令把它拉起来，并把每一步写进日志。",
   "license": "MIT",
   "type": "module",
