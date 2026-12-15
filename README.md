@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Version 0.1.1**
+**Version 0.1.2**
 
 A **Windows-MCP watchdog** for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): it probes the Windows-MCP HTTP endpoint on a timer, restarts the service from your configured (or auto-detected) start command when it is down, and writes every step to a log file.
 
@@ -18,9 +18,9 @@ This plugin fills that gap: a lightweight patrol inside DSH probes the endpoint 
 
 ## Features
 
-- **Periodic probe**: GET `http://127.0.0.1:8000/mcp` every 30 seconds by default; any HTTP response (200/400/406) counts as alive
+- **Periodic probe**: GET `http://127.0.0.1:8000/mcp` every 30 seconds by default; the reply must look like MCP (`mcp-session-id` header, a `jsonrpc` body or an SSE stream). A non-MCP HTTP service occupying the port is reported in the log instead of being mistaken for a healthy server
 - **Auto restart**: on failure it looks up a start command in this order: configured `startCommand` → Windows Startup folder → common install paths; if nothing is found it stops without guessing
-- **Cooldown**: at least `startCooldownSec` (default 60) between restart attempts
+- **Cooldown & backoff**: restart attempts start at `startCooldownSec` (default 60) apart, then back off exponentially (60 → 120 → 240 → 480 → 600 s) while failures continue; a timeout (port answers but no reply) needs 3 consecutive hits before a restart is forced
 - **Logging**: probe failures, recoveries and restart attempts (command, source, pid, error) go to `$DSH_HOME/windows-mcp-guard.log`, rotated to `.old` at 512 KB
 - **Diagnostic tool**: `windows_mcp_guard` lets the model check status, probe now, or force a recovery attempt
 - **Configurable**: enable switch, URL, interval, timeout, cooldown, start command, log path — all editable in DSH settings
@@ -43,7 +43,7 @@ If none of them exists, nothing is started and the log says so.
 | `url` | `http://127.0.0.1:8000/mcp` | Windows-MCP HTTP endpoint to probe |
 | `checkIntervalSec` | `30` | Probe interval in seconds (min 5) |
 | `probeTimeoutMs` | `3000` | Probe timeout in milliseconds |
-| `startCooldownSec` | `60` | Minimum seconds between restart attempts |
+| `startCooldownSec` | `60` | Base seconds between restart attempts (exponential backoff up to 10 min) |
 | `startCommand` | `""` | Start command; empty = auto-detect |
 | `logFile` | `$DSH_HOME/windows-mcp-guard.log` | Log file path |
 

@@ -25,21 +25,39 @@ assert.equal(quoteIfNeeded("C:\\My Tools\\a.exe"), '"C:\\My Tools\\a.exe"');
 assert.equal(quoteIfNeeded('"already quoted"'), '"already quoted"');
 ok("quoteIfNeeded");
 
-// --- probeHttp (alive + dead) ---
-const server = createServer((_req, res) => {
-  res.writeHead(200, { "content-type": "text/plain" });
-  res.end("ok");
+// --- probeHttp (mcp-like, foreign http, timeout, dead) ---
+const server = createServer((req, res) => {
+  if (req.url === "/plain") {
+    res.writeHead(200, { "content-type": "text/plain" });
+    res.end("ok");
+    return;
+  }
+  if (req.url === "/slow") return; // never answers -> timeout
+  res.writeHead(400, { "content-type": "application/json", "mcp-session-id": "test-session" });
+  res.end('{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Bad Request: Missing session ID"}}');
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const { port } = server.address();
 const alive = await probeHttp(`http://127.0.0.1:${port}/mcp`, 2000);
 assert.equal(alive.alive, true);
-assert.equal(alive.status, 200);
-ok("probeHttp alive");
+assert.equal(alive.status, 400);
+assert.equal(alive.mcpLike, true);
+ok("probeHttp mcp-like alive");
 
-await new Promise((resolve) => server.close(resolve));
+const plain = await probeHttp(`http://127.0.0.1:${port}/plain`, 2000);
+assert.equal(plain.alive, true);
+assert.equal(plain.mcpLike, false);
+ok("probeHttp foreign http is not mcp-like");
+
+const slow = await probeHttp(`http://127.0.0.1:${port}/slow`, 800);
+assert.equal(slow.alive, false);
+assert.equal(slow.timedOut, true);
+ok("probeHttp timeout flagged");
+
+await new Promise((resolve) => { server.close(resolve); server.closeAllConnections?.(); });
 const dead = await probeHttp(`http://127.0.0.1:${port}/mcp`, 1500);
 assert.equal(dead.alive, false);
+assert.equal(dead.timedOut, false);
 assert.ok(dead.error);
 ok("probeHttp dead");
 
